@@ -1,0 +1,119 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+{% load my_tags %}
+
+{% block title %}Wishlist{% endblock %}
+
+{% block content %}
+<main class="main">
+    <div class="page-header text-center"
+         style="background-image: url('{% static 'assets/images/page-header-bg.jpg' %}')">
+        <div class="container">
+            <h1 class="page-title">Wishlist<span>Shop</span></h1>
+        </div>
+    </div>
+
+    <nav aria-label="breadcrumb" class="breadcrumb-nav">
+        <div class="container">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'pages:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'products:list' %}">Shop</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Wishlist</li>
+            </ol>
+        </div>
+    </nav>
+
+    <div class="page-content">
+        <div class="container">
+
+            {% if wishlist_items %}
+            <table class="table table-wishlist table-mobile">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Stock Status</th>
+                        <th></th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in wishlist_items %}
+                    <tr>
+                        <td class="product-col">
+                            <div class="product">
+                                <figure class="product-media">
+                                    <a href="{% url 'products:detail' pk=item.id %}">
+                                        {% if item.image %}
+                                            <img src="{{ item.image.url }}" alt="{{ item.title }}">
+                                        {% else %}
+                                            <img src="{% static 'assets/images/products/product-placeholder.jpg' %}" alt="No image">
+                                        {% endif %}
+                                    </a>
+                                </figure>
+                                <h3 class="product-title">
+                                    <a href="{% url 'products:detail' pk=item.id %}">{{ item.title }}</a>
+                                </h3>
+                            </div>
+                        </td>
+
+                        <td class="price-col">${{ item.price }}</td>
+
+                        <td class="stock-col">
+                            <span class="in-stock">In stock</span>
+                        </td>
+
+                        <td class="action-col">
+                            {% in_basket request item.id as in_cart %}
+                            {% if in_cart %}
+                                <a href="{% url 'basket:remove' product_id=item.id %}"
+                                   class="btn btn-block btn-outline-primary-2">
+                                    <i class="icon-close"></i> Remove from Cart
+                                </a>
+                            {% else %}
+                                <a href="{% url 'basket:add' product_id=item.id %}"
+                                   class="btn btn-block btn-outline-primary-2">
+                                    <i class="icon-cart-plus"></i> Add to Cart
+                                </a>
+                            {% endif %}
+                        </td>
+
+                        <td class="remove-col">
+                            <a href="{% url 'products:wishlist_remove' product_id=item.id %}"
+                               class="btn-remove" title="Remove from Wishlist">
+                                <i class="icon-close"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% else %}
+            <!-- Empty wishlist -->
+            <div class="text-center py-5">
+                <i class="icon-heart-o" style="font-size: 60px; color: #ccc;"></i>
+                <h3 class="mt-3">Your wishlist is empty</h3>
+                <p class="text-muted">You haven't added any products to your wishlist yet.</p>
+                <a href="{% url 'products:list' %}" class="btn btn-outline-primary-2 mt-3">
+                    <span>START SHOPPING</span>
+                    <i class="icon-long-arrow-right"></i>
+                </a>
+            </div>
+            {% endif %}
+
+            <div class="wishlist-share mt-4">
+                <div class="social-icons social-icons-sm mb-2">
+                    <label class="social-label">Share on:</label>
+                    <a href="#" class="social-icon" title="Facebook" target="_blank"><i class="icon-facebook-f"></i></a>
+                    <a href="#" class="social-icon" title="Twitter" target="_blank"><i class="icon-twitter"></i></a>
+                    <a href="#" class="social-icon" title="Instagram" target="_blank"><i class="icon-instagram"></i></a>
+                    <a href="#" class="social-icon" title="Youtube" target="_blank"><i class="icon-youtube"></i></a>
+                    <a href="#" class="social-icon" title="Pinterest" target="_blank"><i class="icon-pinterest"></i></a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+{% endblock %}
